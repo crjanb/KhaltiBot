@@ -58,9 +58,3 @@ streamlit run app.py
 
 ---
 
-## Docker Run (Alternative)
-You can also run the entire stack using Docker.
-
-```powershell
-docker-compose up --build
-```
