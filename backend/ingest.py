@@ -30,11 +30,24 @@ def ingest_data():
 
     print(f"Loading embedding model: {MODEL_NAME}...")
     model = SentenceTransformer(MODEL_NAME)
-    json_embeddings = model.encode(documents).tolist()
+    # L2 Normalization enabled explicitly
+    json_embeddings = model.encode(documents, normalize_embeddings=True).tolist()
 
     print("Initializing ChromaDB...")
     client = chromadb.PersistentClient(path=DB_PATH)
-    collection = client.get_or_create_collection(name=COLLECTION_NAME)
+    
+    # Delete existing collection to reset distance metric if needed, or if modifying schema
+    try:
+        client.delete_collection(name=COLLECTION_NAME)
+        print(f"Deleted existing collection '{COLLECTION_NAME}' to ensure clean state.")
+    except Exception:
+        pass # Collection didn't exist
+
+    # Create with Cosine distance
+    collection = client.create_collection(
+        name=COLLECTION_NAME,
+        metadata={"hnsw:space": "cosine"}
+    )
 
     print(f"Adding {len(documents)} documents to collection...")
     collection.add(
