@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 import chromadb
 from sentence_transformers import SentenceTransformer
@@ -190,3 +191,5 @@ async def retrieve_only(request: QueryRequest):
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
+
+app.mount("/", StaticFiles(directory="frontend", html=True), name="static")
